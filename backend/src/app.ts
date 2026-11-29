@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import express from 'express';
 import type { Pool } from 'mysql2/promise';
 import swaggerUi from 'swagger-ui-express';
@@ -9,7 +10,7 @@ import { createMissionsRouter } from './modules/missions';
 import { openApiDocument } from './openapi';
 import { healthRouter } from './routes/health';
 
-export function createApp(database?: Pool): express.Express {
+export function createApp(database?: Pool, webRoot?: string): express.Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json());
@@ -34,6 +35,14 @@ export function createApp(database?: Pool): express.Express {
     app.use('/api', createFlightOperationsRouter(database));
     app.use('/api', createMissionsRouter(database));
     app.use('/api/alerts', createAlertsRouter(database));
+  }
+
+  if (webRoot) {
+    const root = resolve(webRoot);
+    app.use(express.static(root));
+    app.get(/^(?!\/(?:api|assets)(?:\/|$))/, (_request, response) => {
+      response.sendFile('index.html', { root });
+    });
   }
 
   app.use((_request, response) => {
