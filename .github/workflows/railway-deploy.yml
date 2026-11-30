@@ -1,0 +1,46 @@
+name: Railway production deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: railway-web-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger deployment for the GitHub commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RAILWAY_PROJECT_TOKEN: ${{ secrets.RAILWAY_WEB_PRODUCTION_TOKEN }}
+          RAILWAY_SERVICE_ID: 17b579c1-25b4-4d84-8b67-24b8ffa6787d
+          RAILWAY_ENVIRONMENT_ID: bce7b031-1eea-42c6-8407-b2e1854dfd2e
+        run: |
+          set -euo pipefail
+          current_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$current_sha" != "$GITHUB_SHA" ]]; then
+            echo "Skipping an outdated main commit."
+            exit 0
+          fi
+
+          : "${RAILWAY_PROJECT_TOKEN:?Configure the Railway production project token as a repository secret.}"
+          payload="$(jq -n \
+            --arg serviceId "$RAILWAY_SERVICE_ID" \
+            --arg environmentId "$RAILWAY_ENVIRONMENT_ID" \
+            --arg commitSha "$GITHUB_SHA" \
+            '{query:"mutation Deploy($serviceId: String!, $environmentId: String!, $commitSha: String!) { serviceInstanceDeployV2(serviceId: $serviceId, environmentId: $environmentId, commitSha: $commitSha) }", variables: {$serviceId, $environmentId, $commitSha}}')"
+          response="$(curl --fail-with-body --silent --show-error --max-time 60 \
+            --header "Project-Access-Token: $RAILWAY_PROJECT_TOKEN" \
+            --header 'Content-Type: application/json' \
+            --data "$payload" https://backboard.railway.com/graphql/v2)"
+          deployment_id="$(jq -er 'if (.errors // [] | length) > 0 then error(.errors[0].message) else .data.serviceInstanceDeployV2 // error("No deployment ID") end' <<< "$response")"
+          echo "Railway deployment queued: $deployment_id"
