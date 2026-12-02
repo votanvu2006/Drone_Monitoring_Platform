@@ -5,7 +5,10 @@ import { cleanup } from '@testing-library/react';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+
   localStorage.clear();
+  sessionStorage.clear();
+
   delete document.documentElement.dataset.theme;
   window.history.replaceState({}, '', '/');
 });
