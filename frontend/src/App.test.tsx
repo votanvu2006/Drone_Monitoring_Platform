@@ -32,7 +32,7 @@ describe("application shell and module navigation", () => {
     vi.restoreAllMocks();
     vi.spyOn(globalThis, 'fetch').mockImplementation(mockApiFetch);
     localStorage.clear();
-    localStorage.setItem(DEMO_SESSION_KEY, "active");
+    sessionStorage.setItem(DEMO_SESSION_KEY, "active");
     document.documentElement.removeAttribute("data-theme");
     window.history.replaceState(null, "", "/?screen=shell");
   });

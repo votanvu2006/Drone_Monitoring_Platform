@@ -10,7 +10,7 @@ describe('mission alert navigation', () => {
     ['DRONE-002', 'mission-002', 'Motor temperature warning'],
     ['DRONE-005', 'mission-005', 'Unsafe weather'],
   ])('opens the matching alerts for %s and keeps the URL filter on refresh', async (drone, mission, title) => {
-    localStorage.setItem(DEMO_SESSION_KEY, 'active');
+    sessionStorage.setItem(DEMO_SESSION_KEY, 'active');
     window.history.replaceState(null, '', '/missions');
     const view = render(<App />);
     const table = await screen.findByRole('table');
@@ -27,7 +27,7 @@ describe('mission alert navigation', () => {
   });
 
   it('shows No alert for every other mission status', async () => {
-    localStorage.setItem(DEMO_SESSION_KEY, 'active');
+    sessionStorage.setItem(DEMO_SESSION_KEY, 'active');
     window.history.replaceState(null, '', '/missions');
     render(<App />);
     await screen.findByRole('table');
