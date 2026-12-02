@@ -59,25 +59,7 @@ function AppContent() {
     setBrowserLocation(readBrowserLocation());
   }
 
-  async function signIn(): Promise<void> {
-    const apiBase = (
-      import.meta.env.VITE_API_BASE_URL || "/api"
-    ).replace(/\/+$/, "");
-
-    const response = await fetch(`${apiBase}/demo/reset`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        "Không thể reset dữ liệu demo. Vui lòng thử lại.",
-      );
-    }
-
+  function signIn() {
     saveDemoSession(true);
     setSignedIn(true);
     window.history.replaceState(null, "", "/drones");
@@ -94,11 +76,7 @@ function AppContent() {
   const { pathname, search } = browserLocation;
   const params = new URLSearchParams(search);
 
-  if (
-    !signedIn ||
-    pathname === "/login" ||
-    params.get("screen") === "login"
-  ) {
+  if (!signedIn || pathname === "/login" || params.get("screen") === "login") {
     return <LoginPage onSignIn={signIn} />;
   }
 
@@ -146,11 +124,7 @@ function AppContent() {
   }
 
   return (
-    <AppShell
-      activeNav={null}
-      onNavigate={handleNavigate}
-      onSignOut={signOut}
-    >
+    <AppShell activeNav={null} onNavigate={handleNavigate} onSignOut={signOut}>
       <RouteNotFoundPage />
     </AppShell>
   );
