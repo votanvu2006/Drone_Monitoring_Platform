@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import mysql from 'mysql2/promise';
 import process from 'node:process';
 import console from 'node:console';
-import { URL } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 
 // Chỉ chạy cơ chế reset với database demo của dự án.
 if (process.env.DB_NAME !== 'drone_monitoring_frontend') {
@@ -19,7 +19,7 @@ const seed = await readFile(
   'utf8',
 );
 
-// Transaction được quản lý bên dưới để có thể rollback khi reset lỗi.
+// Gỡ START TRANSACTION / COMMIT khỏi seed để transaction được quản lý bên dưới.
 const seedStatements = seed
   .replace(/^START TRANSACTION;\s*$/gm, '')
   .replace(/^COMMIT;\s*$/gm, '');
@@ -38,10 +38,7 @@ try {
     'SELECT build_id FROM data_pack_metadata WHERE id = 1',
   );
 
-  if (
-    metadata[0]?.build_id !==
-    'DRONE-DATA-2.1.0-R6-20261109'
-  ) {
+  if (metadata[0]?.build_id !== 'DRONE-DATA-2.1.0-R6-20261109') {
     throw new Error('Demo reset requires the R6 data pack.');
   }
 
@@ -84,19 +81,19 @@ try {
   await connection.end();
 }
 
-// Mã giữ nguyên khi sửa file khiến backend tự tải lại.
-// Chỉ chạy lại lệnh npm run dev mới tạo mã khác.
-const child = spawn(
-  process.execPath,
-  ['--import', 'tsx', '--watch', 'src/server.ts'],
-  {
-    stdio: 'inherit',
-    env: {
-      ...process.env,
-      DEMO_RUN_ID: randomUUID(),
-    },
+// Railway chạy server đã build; local dev vẫn chạy TypeScript watch.
+const serverArgs =
+  process.env.NODE_ENV === 'production'
+    ? [fileURLToPath(new URL('../../dist/server.js', import.meta.url))]
+    : ['--import', 'tsx', '--watch', 'src/server.ts'];
+
+const child = spawn(process.execPath, serverArgs, {
+  stdio: 'inherit',
+  env: {
+    ...process.env,
+    DEMO_RUN_ID: randomUUID(),
   },
-);
+});
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {

@@ -20,7 +20,9 @@ ENV DEMO_WEB_ROOT=/app/web
 ENV PORT=3000
 COPY --from=backend-build /app/backend/dist ./dist
 COPY --from=backend-build /app/backend/node_modules ./node_modules
+COPY --from=backend-build /app/backend/scripts/start-demo.mjs ./backend/scripts/start-demo.mjs
 COPY --from=frontend-build /app/frontend/dist ./web
+COPY data/seed.sql ./data/seed.sql
 USER node
 EXPOSE 3000
-CMD ["node", "dist/server.js"]
+CMD ["node", "backend/scripts/start-demo.mjs"]
