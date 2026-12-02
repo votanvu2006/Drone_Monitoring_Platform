@@ -1,170 +1,241 @@
-import { test, expect, checkLayout, capture } from "./support";
+import { test, expect, checkLayout, capture } from './support';
 
-test("shell stays readable while navigation changes modules", async ({ page }, info) => {
-  await page.goto("/?screen=shell");
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem('drone-monitoring.demo-session', 'active');
+  });
+});
 
-  const nav = page.getByRole("navigation", {
-    name: "Primary navigation",
+test('shell stays readable while navigation changes modules', async ({ page }, info) => {
+  await page.goto('/?screen=shell');
+
+  const nav = page.getByRole('navigation', {
+    name: 'Primary navigation',
   });
 
-  await expect(nav.locator(".nav-item")).toHaveText([
-    "Drones",
-    "Missions",
-    "Live Flight",
-    "Flight History",
-    "Alerts",
+  await expect(nav.locator('.nav-item')).toHaveText([
+    'Drones',
+    'Missions',
+    'Live Flight',
+    'Flight History',
+    'Alerts',
   ]);
-  await expect(nav.getByText("Overview", { exact: true })).toHaveCount(0);
-  await expect(nav.locator('[aria-current="page"]')).toHaveText("Drones");
+
+  await expect(
+    nav.getByText('Overview', { exact: true }),
+  ).toHaveCount(0);
+
+  await expect(
+    nav.locator('[aria-current="page"]'),
+  ).toHaveText('Drones');
 
   for (const name of [
-    "Drones",
-    "Missions",
-    "Live Flight",
-    "Flight History",
-    "Alerts",
+    'Drones',
+    'Missions',
+    'Live Flight',
+    'Flight History',
+    'Alerts',
   ]) {
-    await expect(nav.getByRole("link", { name })).toBeVisible();
+    await expect(nav.getByRole('link', { name })).toBeVisible();
   }
 
-  const logout = page.getByRole("button", { name: "Log out" });
+  const logout = page.getByRole('button', { name: 'Log out' });
+
   await expect(logout).toBeEnabled();
   await expect(logout).toBeInViewport();
 
-  await nav.getByRole("link", { name: "Missions" }).click();
+  await nav.getByRole('link', { name: 'Missions' }).click();
 
   await expect(page).toHaveURL(/\/missions$/);
+
   await expect(
-    page.getByRole("heading", { level: 1, name: "Missions" }),
+    page.getByRole('heading', { level: 1, name: 'Missions' }),
   ).toBeVisible();
-  await expect(nav.locator('[aria-current="page"]')).toHaveText(
-    "Missions",
-  );
+
+  await expect(
+    nav.locator('[aria-current="page"]'),
+  ).toHaveText('Missions');
+
   await expect(logout).toBeInViewport();
 
-  await nav.getByRole("link", { name: "Alerts" }).scrollIntoViewIfNeeded();
+  await nav
+    .getByRole('link', { name: 'Alerts' })
+    .scrollIntoViewIfNeeded();
+
   await expect(
-    nav.getByRole("link", { name: "Alerts" }),
+    nav.getByRole('link', { name: 'Alerts' }),
   ).toBeInViewport();
 
-  await expect(page.getByRole("banner")).toContainText("operator");
-  await expect(page.getByRole("banner")).not.toContainText("Operations");
-  await expect(page.getByText("Workspace", { exact: true })).toHaveCount(0);
-  await expect(page.locator(".ui-page-heading .eyebrow")).toHaveCount(0);
+  await expect(page.getByRole('banner')).toContainText('operator');
 
-  const headerBox = (await page.getByRole("banner").boundingBox())!;
-  const actionsBox = (await page.locator(".header-actions").boundingBox())!;
+  await expect(page.getByRole('banner')).not.toContainText(
+    'Operations',
+  );
+
+  await expect(
+    page.getByText('Workspace', { exact: true }),
+  ).toHaveCount(0);
+
+  await expect(
+    page.locator('.ui-page-heading .eyebrow'),
+  ).toHaveCount(0);
+
+  const headerBox = (
+    await page.getByRole('banner').boundingBox()
+  )!;
+
+  const actionsBox = (
+    await page.locator('.header-actions').boundingBox()
+  )!;
+
   const rightInset =
     headerBox.x + headerBox.width - actionsBox.x - actionsBox.width;
 
   expect(rightInset).toBeGreaterThanOrEqual(15);
   expect(rightInset).toBeLessThanOrEqual(29);
 
-  await expect(page.locator("footer")).toHaveCount(0);
+  await expect(page.locator('footer')).toHaveCount(0);
+
   await checkLayout(page);
-  await capture(page, info, "shell-navigation-light");
+  await capture(page, info, 'shell-navigation-light');
 });
 
-test("theme switch works by keyboard and persists across pages", async ({ page }, info) => {
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/?screen=shell");
+test('theme switch works by keyboard and persists across pages', async ({ page }, info) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/?screen=shell');
 
-  const toggle = page.getByRole("switch", { name: "Dark theme" });
+  const toggle = page.getByRole('switch', {
+    name: 'Dark theme',
+  });
 
   await expect(toggle).toBeEnabled();
   await expect(toggle).not.toBeChecked();
-  await expect(page.locator("body")).toHaveCSS(
-    "background-color",
-    "rgb(255, 255, 255)",
+
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
   );
 
   await toggle.focus();
-  await toggle.press("Space");
+  await toggle.press('Space');
 
   await expect(toggle).toBeChecked();
-  await expect(toggle).toHaveText("Dark");
-  await expect(page.locator("body")).toHaveCSS(
-    "background-color",
-    "rgb(13, 17, 23)",
+  await expect(toggle).toHaveText('Dark');
+
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(13, 17, 23)',
   );
-  await capture(page, info, "shell-dark");
+
+  await capture(page, info, 'shell-dark');
 
   await page.reload();
   await expect(toggle).toBeChecked();
 
-  for (const screen of ["alerts", "login"]) {
+  for (const screen of ['alerts', 'login']) {
     await page.goto(`/?screen=${screen}`);
-    await expect(page.locator("html")).toHaveAttribute(
-      "data-theme",
-      "dark",
+
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      'dark',
     );
-    await expect(page.locator("body")).toHaveCSS(
-      "background-color",
-      "rgb(13, 17, 23)",
+
+    await expect(page.locator('body')).toHaveCSS(
+      'background-color',
+      'rgb(13, 17, 23)',
     );
+
     await checkLayout(page);
     await capture(page, info, `${screen}-saved-dark`);
   }
 
-  await page.goto("/?screen=shell");
+  await page.goto('/?screen=shell');
   await toggle.focus();
-  await toggle.press("Enter");
+  await toggle.press('Enter');
 
   await expect(toggle).not.toBeChecked();
-  await expect(toggle).toHaveText("Light");
+  await expect(toggle).toHaveText('Light');
 
   await page.reload();
-  await expect(page.locator("body")).toHaveCSS(
-    "background-color",
-    "rgb(255, 255, 255)",
+
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
   );
 });
 
-test("Fleet and Drone Detail retain their flow in both themes", async ({ page }, info) => {
-  await page.goto("/");
+test('Fleet and Drone Detail retain their flow in both themes', async ({ page }, info) => {
+  await page.goto('/');
 
-  await expect(page.locator(".drone-card")).toHaveCount(5);
+  await expect(page.locator('.drone-card')).toHaveCount(5);
 
   if ((page.viewportSize()?.width ?? 0) >= 1280) {
-    const rows = await page.locator(".drone-card").evaluateAll(
-      (cards) =>
-        cards.map((card) => card.getBoundingClientRect().top),
+    const rows = await page.locator('.drone-card').evaluateAll(
+      cards => cards.map(card => card.getBoundingClientRect().top),
     );
+
     expect(new Set(rows).size).toBe(1);
   }
 
   await checkLayout(page);
   await capture(page, info, 'fleet-light');
+
   await page.getByRole('switch', { name: 'Dark theme' }).click();
   await capture(page, info, 'fleet-dark');
-  await page.getByRole('button', { name: 'View details for DRONE-003' }).click();
-  await expect(page.getByRole('heading', { name: 'DRONE-003', exact: true })).toBeVisible();
-  await expect(page.locator('.drone-component-health--healthy')).toHaveCount(14);
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page
+    .getByRole('button', { name: 'View details for DRONE-003' })
+    .click();
+
+  await expect(
+    page.getByRole('heading', {
+      name: 'DRONE-003',
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  await expect(
+    page.locator('.drone-component-health--healthy'),
+  ).toHaveCount(14);
+
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-theme',
+    'dark',
+  );
+
   await checkLayout(page);
   await capture(page, info, 'drone-detail-dark');
+
   await page.getByRole('switch', { name: 'Dark theme' }).click();
   await capture(page, info, 'drone-detail-light');
+
   await page.getByRole('button', { name: 'Back to fleet' }).click();
+
   await expect(page.locator('.drone-card')).toHaveCount(5);
-  await page.getByRole('button', { name: 'View details for DRONE-002' }).click();
-  await expect(page.locator('.drone-component-health--warning')).toHaveCount(1);
-  await expect(page.locator('.drone-findings-panel')).toContainText('AVX1-MOTOR-FRONT_LEFT');
+
+  await page
+    .getByRole('button', { name: 'View details for DRONE-002' })
+    .click();
+
+  await expect(
+    page.locator('.drone-component-health--warning'),
+  ).toHaveCount(1);
+
+  await expect(
+    page.locator('.drone-findings-panel'),
+  ).toContainText('AVX1-MOTOR-FRONT_LEFT');
 });
 
-test("unknown preview screen falls back to Drones", async ({ page }) => {
-  await page.goto("/?screen=unknown&state=missing");
+test('unknown preview screen falls back to Drones', async ({ page }) => {
+  await page.goto('/?screen=unknown&state=missing');
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Drones",
-  );
+  await expect(
+    page.getByRole('heading', { level: 1 }),
+  ).toHaveText('Drones');
+
   await expect(
     page
-      .getByRole("navigation", { name: "Primary navigation" })
+      .getByRole('navigation', { name: 'Primary navigation' })
       .locator('[aria-current="page"]'),
-  ).toHaveText("Drones");
-});
-// Module checks run with a demo session; login behavior has its own coverage.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('drone-monitoring.demo-session', 'active'));
+  ).toHaveText('Drones');
 });
