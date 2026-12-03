@@ -10,7 +10,7 @@
     "drone_components": 70,
     "simulation_scenarios": 1,
     "missions": 5,
-    "waypoints": 37,
+    "waypoints": 13,
     "weather_demo_profiles": 3,
     "weather_checks": 1,
     "flights": 2,

@@ -844,7 +844,7 @@
       "name": "Mission 001",
       "droneCode": "DRONE-001",
       "status": "READY",
-      "waypointCount": 6,
+      "waypointCount": 0,
       "createdAt": "2026-10-21T02:00:00.000Z"
     },
     {
@@ -852,7 +852,7 @@
       "name": "Mission 002",
       "droneCode": "DRONE-002",
       "status": "WARNING",
-      "waypointCount": 8,
+      "waypointCount": 0,
       "createdAt": "2026-10-21T01:00:00.000Z"
     },
     {
@@ -876,7 +876,7 @@
       "name": "Mission 005",
       "droneCode": "DRONE-005",
       "status": "FAILED",
-      "waypointCount": 10,
+      "waypointCount": 0,
       "createdAt": "2026-10-19T01:00:00.000Z"
     }
   ],

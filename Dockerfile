@@ -23,6 +23,7 @@ COPY --from=backend-build /app/backend/node_modules ./node_modules
 COPY --from=backend-build /app/backend/scripts/start-demo.mjs ./backend/scripts/start-demo.mjs
 COPY --from=frontend-build /app/frontend/dist ./web
 COPY data/seed.sql ./data/seed.sql
+COPY data/ensure-demo-waypoint-verifier.sql ./data/ensure-demo-waypoint-verifier.sql
 USER node
 EXPOSE 3000
 CMD ["node", "backend/scripts/start-demo.mjs"]

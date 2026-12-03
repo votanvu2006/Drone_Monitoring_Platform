@@ -89,7 +89,9 @@ export function createDemoResetRouter(): Router {
       }
 
       await connection.query(seedStatements);
-      await connection.query('CALL verify_frontend_demo()');
+      await connection.query(process.env.NODE_ENV === 'production'
+        ? 'CALL verify_demo_waypoints_13()'
+        : 'CALL verify_frontend_demo()');
       await connection.commit();
 
       response.setHeader('Cache-Control', 'no-store');
