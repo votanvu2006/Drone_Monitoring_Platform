@@ -73,10 +73,14 @@ BEGIN
 
   IF (SELECT COUNT(*) FROM drones)<>5 OR (SELECT COUNT(*) FROM drone_components)<>70
       OR (SELECT COUNT(*) FROM missions WHERE is_current=1)<>5 OR (SELECT COUNT(*) FROM missions)<>5
-      OR (SELECT COUNT(*) FROM waypoints)<>37 OR (SELECT COUNT(*) FROM flights)<>2
+      OR (SELECT COUNT(*) FROM waypoints)<>13 OR (SELECT COUNT(*) FROM flights)<>2
       OR (SELECT COUNT(*) FROM telemetry)<>5 OR (SELECT COUNT(*) FROM alerts)<>3
       OR (SELECT COUNT(*) FROM component_findings)<>1 THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Frontend demo record counts do not match';
+  END IF;
+
+  IF EXISTS(SELECT 1 FROM waypoints WHERE mission_id IN (1,2,5)) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Preflight demo missions must not have waypoints';
   END IF;
 
   IF EXISTS(SELECT 1 FROM flights WHERE mission_id IN (1,2,5)) THEN

@@ -506,20 +506,6 @@ INSERT INTO `missions` (`id`,`mission_code`,`drone_id`,`name`,`description`,`sta
 (4,'mission-004',4,'Mission 004','Frontend-aligned demonstration mission.','COMPLETED','VALID','Demo route',82,9.4,3620,1122,100,1,'2026-10-12 01:00:00','2026-10-28 02:00:00',0),
 (5,'mission-005',5,'Mission 005','Frontend-aligned demonstration mission.','FAILED','VALID','Unsafe weather blocked takeoff',82,9.4,3620,1122,0,1,'2026-10-19 01:00:00','2026-10-28 02:00:00',1);
 INSERT INTO `waypoints` (`id`,`mission_id`,`sequence_number`,`waypoint_type`,`latitude`,`longitude`,`altitude_m`,`hold_time_sec`,`map_x`,`map_y`,`created_at`) VALUES
-(1,1,1,'START',10.7769,106.7009,82,0,8,48,'2026-10-21 02:00:00'),
-(2,1,2,'INTERMEDIATE',10.777508,106.70226,82,0,25,40.4,'2026-10-21 02:00:00'),
-(3,1,3,'INTERMEDIATE',10.778116,106.70362,82,0,42,32.8,'2026-10-21 02:00:00'),
-(4,1,4,'INTERMEDIATE',10.778724,106.70498,82,0,59,25.2,'2026-10-21 02:00:00'),
-(5,1,5,'INTERMEDIATE',10.779332,106.70634,82,0,76,17.6,'2026-10-21 02:00:00'),
-(6,1,6,'DESTINATION',10.77994,106.7077,82,0,93,10,'2026-10-21 02:00:00'),
-(7,2,1,'START',10.7769,106.7009,82,0,8,48,'2026-10-21 01:00:00'),
-(8,2,2,'INTERMEDIATE',10.77762,106.70194,82,0,21,39,'2026-10-21 01:00:00'),
-(9,2,3,'INTERMEDIATE',10.7769,106.7029,82,0,33,48,'2026-10-21 01:00:00'),
-(10,2,4,'INTERMEDIATE',10.77858,106.70386,82,0,45,27,'2026-10-21 01:00:00'),
-(11,2,5,'INTERMEDIATE',10.77802,106.70498,82,0,59,34,'2026-10-21 01:00:00'),
-(12,2,6,'INTERMEDIATE',10.77954,106.70586,82,0,70,15,'2026-10-21 01:00:00'),
-(13,2,7,'INTERMEDIATE',10.77882,106.7069,82,0,83,24,'2026-10-21 01:00:00'),
-(14,2,8,'DESTINATION',10.77994,106.7077,82,0,93,10,'2026-10-21 01:00:00'),
 (15,3,1,'START',10.7769,106.7009,82,0,8,48,'2026-10-20 01:00:00'),
 (16,3,2,'INTERMEDIATE',10.77762,106.70194,82,0,21,39,'2026-10-20 01:00:00'),
 (17,3,3,'INTERMEDIATE',10.7769,106.7029,82,0,33,48,'2026-10-20 01:00:00'),
@@ -532,17 +518,7 @@ INSERT INTO `waypoints` (`id`,`mission_id`,`sequence_number`,`waypoint_type`,`la
 (24,4,2,'INTERMEDIATE',10.77766,106.7026,82,0,29.25,38.5,'2026-10-12 01:00:00'),
 (25,4,3,'INTERMEDIATE',10.77842,106.7043,82,0,50.5,29,'2026-10-12 01:00:00'),
 (26,4,4,'INTERMEDIATE',10.77918,106.706,82,0,71.75,19.5,'2026-10-12 01:00:00'),
-(27,4,5,'DESTINATION',10.77994,106.7077,82,0,93,10,'2026-10-12 01:00:00'),
-(28,5,1,'START',10.7769,106.7009,82,0,8,48,'2026-10-19 01:00:00'),
-(29,5,2,'INTERMEDIATE',10.7772378,106.7016556,82,0,17.44,43.78,'2026-10-19 01:00:00'),
-(30,5,3,'INTERMEDIATE',10.7775756,106.7024111,82,0,26.89,39.56,'2026-10-19 01:00:00'),
-(31,5,4,'INTERMEDIATE',10.7779133,106.7031667,82,0,36.33,35.33,'2026-10-19 01:00:00'),
-(32,5,5,'INTERMEDIATE',10.7782511,106.7039222,82,0,45.78,31.11,'2026-10-19 01:00:00'),
-(33,5,6,'INTERMEDIATE',10.7785889,106.7046778,82,0,55.22,26.89,'2026-10-19 01:00:00'),
-(34,5,7,'INTERMEDIATE',10.7789267,106.7054333,82,0,64.67,22.67,'2026-10-19 01:00:00'),
-(35,5,8,'INTERMEDIATE',10.7792644,106.7061889,82,0,74.11,18.44,'2026-10-19 01:00:00'),
-(36,5,9,'INTERMEDIATE',10.7796022,106.7069444,82,0,83.56,14.22,'2026-10-19 01:00:00'),
-(37,5,10,'DESTINATION',10.77994,106.7077,82,0,93,10,'2026-10-19 01:00:00');
+(27,4,5,'DESTINATION',10.77994,106.7077,82,0,93,10,'2026-10-12 01:00:00');
 INSERT INTO `weather_demo_profiles` (`id`,`profile_code`,`name`,`recommendation`,`condition_code`,`temperature_c`,`relative_humidity_percent`,`wind_speed_10m_mps`,`wind_speed_80m_mps`,`wind_direction_10m_deg`,`wind_gust_10m_mps`,`precipitation_mm`,`rain_mm`,`visibility_m`,`reason`,`is_enabled`,`created_at`,`updated_at`) VALUES
 (1,'DEMO_SAFE','Demo safe weather','SAFE',1,29.4,68,4.2,5.8,110,6.1,0,0,10000,'Demo fixture: dry, good visibility, and wind below project caution thresholds.',1,'2026-09-19 10:00:00','2026-09-19 10:00:00'),
 (2,'DEMO_CAUTION','Demo caution weather','CAUTION',51,28.1,82,8.7,10.2,205,10.8,0.2,0.2,4200,'Demo fixture: light precipitation and wind in the project caution range.',1,'2026-09-19 10:00:00','2026-09-19 10:00:00'),
@@ -652,10 +628,14 @@ BEGIN
 
   IF (SELECT COUNT(*) FROM drones)<>5 OR (SELECT COUNT(*) FROM drone_components)<>70
       OR (SELECT COUNT(*) FROM missions WHERE is_current=1)<>5 OR (SELECT COUNT(*) FROM missions)<>5
-      OR (SELECT COUNT(*) FROM waypoints)<>37 OR (SELECT COUNT(*) FROM flights)<>2
+      OR (SELECT COUNT(*) FROM waypoints)<>13 OR (SELECT COUNT(*) FROM flights)<>2
       OR (SELECT COUNT(*) FROM telemetry)<>5 OR (SELECT COUNT(*) FROM alerts)<>3
       OR (SELECT COUNT(*) FROM component_findings)<>1 THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Frontend demo record counts do not match';
+  END IF;
+
+  IF EXISTS(SELECT 1 FROM waypoints WHERE mission_id IN (1,2,5)) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Preflight demo missions must not have waypoints';
   END IF;
 
   IF EXISTS(SELECT 1 FROM flights WHERE mission_id IN (1,2,5)) THEN

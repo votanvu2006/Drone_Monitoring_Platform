@@ -7,7 +7,7 @@ This is the active MySQL demo data pack in the repository.
 ## Contents
 
 - 5 drones, 14 component definitions and 70 installed components.
-- 5 current missions and 37 planned waypoints.
+- 5 current missions and 13 planned waypoints (8 for mission-003 and 5 for mission-004).
 - 2 flights: FLIGHT-003 is ready to start when DRONE-003 is powered on; FLIGHT-004 is completed.
 - 1 Flight History record for FLIGHT-004.
 - Sparse synthetic telemetry observations, 3 alerts and 1 component finding.
@@ -67,10 +67,15 @@ All five drones start `OFFLINE` with 100% battery. Fleet cards remain visible so
 
 | Drone | After Power ON | Mission | Flight |
 | --- | --- | --- | --- |
-| DRONE-001 | `AVAILABLE` | `mission-001` is `READY`; its waypoints are a planned route | None |
+| DRONE-001 | `AVAILABLE` | `mission-001` is `READY`; no demo waypoints assigned | None |
 | DRONE-002 | `MAINTENANCE` | `mission-002` is `WARNING` | None before confirmation and safe preflight |
 | DRONE-003 | `IN_FLIGHT` | `mission-003` becomes `IN_PROGRESS` | `FLIGHT-003` becomes active and appears in Live Flight |
 | DRONE-004 | `AVAILABLE` | `mission-004` is `COMPLETED` | `FLIGHT-004` appears in Flight History |
 | DRONE-005 | `AVAILABLE` | `mission-005` is `FAILED` before takeoff | None; its weather alert remains available |
 
 A planned waypoint does not mean the drone visited that point. DRONE-002 requires confirmation and safe preflight before flying. DRONE-005 was blocked by unsafe weather before takeoff, so it has no flight record. Power OFF is prohibited while DRONE-003 is in flight.
+## Existing database upgrade
+
+Before deploying this dataset, stop the demo backend and apply `data/migrate-demo-waypoints.sql` to the existing demo database using a MySQL administrator. This replaces only `verify_frontend_demo`; it does not delete tables or data. Then deploy/start the new backend to restore the new seed. Apply this on both local and Railway MySQL. The old backend seed has 37 waypoints and is incompatible with this new verification procedure, so keep demo traffic stopped until the new backend is running. New empty volumes already use the updated procedure from `init/00-frontend-demo.sql`.
+
+Mission 001, 002 and 005 deliberately have no assigned waypoints in this demo. Their statuses remain READY, WARNING and FAILED. This is a demo fixture choice, not a general rule that preflight missions cannot have planned routes.

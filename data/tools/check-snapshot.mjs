@@ -63,3 +63,9 @@ assert.equal(tables.flight_events.some((item) => Number(item.flight_id) === 15),
 
 for (const table of Object.values(tables)) assert(Array.isArray(table));
 console.log('PASS: R6 snapshot, current mission links, active-flight seed and completed history.');
+assert.equal(tables.waypoints.length, 13);
+for (const id of [1, 2, 5]) {
+  assert.equal(tables.waypoints.filter(point => Number(point.mission_id) === id).length, 0);
+}
+assert.equal(tables.waypoints.filter(point => Number(point.mission_id) === 3).length, 8);
+assert.equal(tables.waypoints.filter(point => Number(point.mission_id) === 4).length, 5);

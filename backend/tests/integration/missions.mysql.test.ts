@@ -55,11 +55,11 @@ describe('Missions MySQL v2.1.0 R6 integration', () => {
           pageSize: 25,
           total: 5,
           data: [
-            { missionCode: 'mission-001', status: 'READY', flightCode: null, waypointCount: 6 },
-            { missionCode: 'mission-002', status: 'WARNING', flightCode: null, waypointCount: 8 },
+            { missionCode: 'mission-001', status: 'READY', flightCode: null, waypointCount: 0 },
+            { missionCode: 'mission-002', status: 'WARNING', flightCode: null, waypointCount: 0 },
             { missionCode: 'mission-003', status: 'READY', flightCode: null, waypointCount: 8 },
             { missionCode: 'mission-004', status: 'COMPLETED', flightCode: 'FLIGHT-004', waypointCount: 5 },
-            { missionCode: 'mission-005', status: 'FAILED', flightCode: null, waypointCount: 10 },
+            { missionCode: 'mission-005', status: 'FAILED', flightCode: null, waypointCount: 0 },
           ],
         });
       },
@@ -114,7 +114,7 @@ describe('Missions MySQL v2.1.0 R6 integration', () => {
         data: [{
           missionCode: 'mission-002',
           status: 'WARNING',
-          waypointCount: 8,
+          waypointCount: 0,
           drone: { droneCode: 'DRONE-002' },
         }],
       });
@@ -132,7 +132,7 @@ describe('Missions MySQL v2.1.0 R6 integration', () => {
     });
   });
 
-  it('reads a current mission detail with ordered waypoints', async () => {
+  it('reads a preflight mission detail without assigned waypoints', async () => {
     const response = await request(app).get('/api/missions/2');
 
     expect(response.status).toBe(200);
@@ -141,12 +141,12 @@ describe('Missions MySQL v2.1.0 R6 integration', () => {
       status: 'WARNING',
       drone: { droneCode: 'DRONE-002' },
     });
-    expect(response.body.data.waypoints).toHaveLength(8);
+    expect(response.body.data.waypoints).toHaveLength(0);
     expect(
       response.body.data.waypoints.map(
         (waypoint: { sequenceNumber: number }) => waypoint.sequenceNumber,
       ),
-    ).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    ).toEqual([]);
   });
 
   it('links completed mission 004 to FLIGHT-004 and excludes removed historical missions', async () => {
