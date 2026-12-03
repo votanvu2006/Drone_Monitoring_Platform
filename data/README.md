@@ -74,8 +74,10 @@ All five drones start `OFFLINE` with 100% battery. Fleet cards remain visible so
 | DRONE-005 | `AVAILABLE` | `mission-005` is `FAILED` before takeoff | None; its weather alert remains available |
 
 A planned waypoint does not mean the drone visited that point. DRONE-002 requires confirmation and safe preflight before flying. DRONE-005 was blocked by unsafe weather before takeoff, so it has no flight record. Power OFF is prohibited while DRONE-003 is in flight.
-## Existing database upgrade
+## Existing database correction (R6 v2.1.0 unchanged)
 
-Before deploying this dataset, stop the demo backend and apply `data/migrate-demo-waypoints.sql` to the existing demo database using a MySQL administrator. This replaces only `verify_frontend_demo`; it does not delete tables or data. Then deploy/start the new backend to restore the new seed. Apply this on both local and Railway MySQL. The old backend seed has 37 waypoints and is incompatible with this new verification procedure, so keep demo traffic stopped until the new backend is running. New empty volumes already use the updated procedure from `init/00-frontend-demo.sql`.
+Production Docker startup installs `verify_demo_waypoints_13` from `ensure-demo-waypoint-verifier.sql` before resetting data. It keeps the previous `verify_frontend_demo` routine intact. The backend MySQL account needs CREATE ROUTINE and EXECUTE privileges. Preparation failure stops startup before deleting any demo data. Production login resets call the new verifier.
+
+Local development keeps using `verify_frontend_demo`. For existing local databases, stop the backend and apply `migrate-demo-waypoints.sql` using a MySQL administrator, then start the backend to reset the seed. New empty volumes already include the corrected verification procedure.
 
 Mission 001, 002 and 005 deliberately have no assigned waypoints in this demo. Their statuses remain READY, WARNING and FAILED. This is a demo fixture choice, not a general rule that preflight missions cannot have planned routes.

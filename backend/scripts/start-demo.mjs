@@ -42,6 +42,15 @@ try {
     throw new Error('Demo reset requires the R6 data pack.');
   }
 
+  // Prepare production verification before deleting demo records.
+  if (process.env.NODE_ENV === 'production') {
+    const verifier = await readFile(
+      new URL('../../data/ensure-demo-waypoint-verifier.sql', import.meta.url),
+      'utf8',
+    );
+    await connection.query(verifier);
+  }
+
   await connection.beginTransaction();
 
   // Xóa bảng con trước bảng cha để giữ đúng khóa ngoại.
@@ -70,7 +79,9 @@ try {
   }
 
   await connection.query(seedStatements);
-  await connection.query('CALL verify_frontend_demo()');
+  await connection.query(process.env.NODE_ENV === 'production'
+    ? 'CALL verify_demo_waypoints_13()'
+    : 'CALL verify_frontend_demo()');
   await connection.commit();
 
   console.info('Demo data restored to its initial state.');
